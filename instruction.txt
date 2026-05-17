@@ -1,0 +1,483 @@
+# Instructions & Progress Checklist
+
+- [x] 1. Create a structure of how the database should work in Supabase.
+- [x] 2. Give the code to paste in the SQL part of Supabase.
+- [x] 3. Explain how the multiplayer will work.
+- [x] 4. Divide remaining tasks into things AI has to do and things the USER has to do.
+- [x] 5. Create this `instruction.txt` file and track progress.
+- [x] 6. Remove the instruction list from `info.txt` to avoid data duplication.
+- [x] 7. Put the SQL code inside this instruction file.
+
+
+
+## 3. How the Multiplayer Will Work
+
+1.  **Lobby Creation:** A player (Host) creates a room. A 6-character code is generated. They share the code with friends.
+2.  **Joining:** 3 other players enter the code and join. They are added to the `players` table.
+3.  **Real-Time Syncing:** The web app will establish a `supabase.channel` listening to updates on `rooms`, `players`, and `game_states`.
+4.  **Game Initialization:** The Host clicks "Start Game". The `rooms` table updates `game_order` to a shuffled array of the 3 mini-games and sets `status` to 'PLAYING'. A `game_states` row is created for the first game.
+5.  **Phase Controller:** The frontend watches `game_states.phase`. As players submit answers/votes, the database updates. Once all required submissions are received, the Host (or automated edge function/logic) transitions the phase (e.g., from `VOTING` to `RESULTS`). All clients instantly see the new screen.
+6.  **Scoring & Transitions:** After a mini-game ends, scores are added to the `players` table. The `rooms.current_game_index` increments, and a new `game_states` row is initialized for the next game.
+
+---
+
+## 4. Remaining Things to Do
+
+### What You (The User) Need to Do:
+*   [ ] Log in to your Supabase project.
+*   [ ] Navigate to the **SQL Editor** tab.
+*   [ ] Paste and execute the SQL code provided above.
+*   [ ] Provide any specific UI/UX design inspirations (colors, fonts, vibe) you want for the game.
+*   [ ] Provide the Supabase URL and Anon Key when we start building the web app.
+
+### What I (The AI) Need to Do Next:
+*   [x] Set up the Next.js project structure with TailwindCSS/Framer Motion.
+*   [x] Connect the Supabase client to the web app.
+*   [x] Build the Lobby system (Create/Join rooms with real-time player lists).
+*   [x] Create the core **Phase Controller** component that dictates which screen players see based on the database state.
+*   [x] Implement the UI and logic for **Game 1: Wavelength**.
+*   [x] Implement the UI and logic for **Game 2: Imposter Word** (Turn-based voting, 3 rounds, cryptographic randomness).
+*   [x] Implement the UI and logic for **Game 3: Imposter Question** (Context deception, live chat, turn-based voting).
+*   [ ] Implement the final global leaderboard screen.
+
+
+UI DETAILS BELOW 
+
+Your game has a very strong identity already — it feels like a mix of Among Us, Wavelength, Jackbox Party Pack and modern social deduction apps, but with cleaner psychological mechanics.
+
+The best UI direction for this is:
+
+# 🎨 OVERALL VISUAL STYLE
+
+## Style Direction:
+
+**“Dark neon game-show social app”**
+
+Think:
+
+* soft dark backgrounds
+* glowing accent colors
+* huge readable cards
+* animated transitions
+* minimal clutter
+* mobile-first but desktop-friendly
+
+NOT:
+
+* hyper realistic
+* casino UI
+* cluttered gamer HUD
+* childish party colors
+
+The vibe should feel like:
+
+> “A smart social game people play at 1AM in Discord calls.”
+
+---
+
+# 🎮 MAIN VISUAL IDENTITY
+
+## Color Palette
+
+### Base
+
+* Deep charcoal / near black
+* Slight purple tint
+
+### Accent Colors
+
+Each game gets its own identity:
+
+| Game              | Color                |
+| ----------------- | -------------------- |
+| Wavelength        | Cyan / Electric Blue |
+| Imposter Word     | Orange / Amber       |
+| Imposter Question | Pink / Red           |
+
+### Universal UI
+
+* White text
+* Gray secondary text
+* Glassmorphism cards
+* Soft gradients
+* Neon glow hover effects
+
+---
+
+# 🏠 LOBBY SCREEN INSPO
+
+The lobby should feel alive immediately.
+
+![Image](https://images.openai.com/static-rsc-4/Txp8YmvzKWo3eaCCJCHoqNi-VJB2LS_ichwqhLCVjeo6GTP54mg45ycWSf-K40UiOt9qEYGj2CRglk3eJ0jxAIHIGJUWqIB7iny4ei4_KkmchDkDQbo8P-lNStO0BWFzfd3T2WwsZuV0MxNnB6FwVAXHG6ezTXyqwiqSok6r4eBZAS39G1mjB3N1FkSG0E71?purpose=fullsize)
+
+![Image](https://images.openai.com/static-rsc-4/PqfzvZ4Quf5DaEUa_jxLRKZV3NY3Drv8B3wY459qH4fg0oZrKKWCYQUwmx369tgcidquYf5r54m4TTdqiHbct2gQhtGbodTFVZVskx8wUVZ3_3fxcawXZuJIENWQuUnbnszMM6k0098lGwJ4kOXsfkCftZpCnxqhQbyozguNFsFd8YagVbYdOqpGnJVnx9LW?purpose=fullsize)
+
+![Image](https://images.openai.com/static-rsc-4/QhB-8r4cFDV2BfkkWG1W_2KortsKrTHmLBorpMGTc6zrZbxyowlhUzxO98w-FHR7V7zvRgMnN94lz5km8VL0Izv2QSXCRE5VC-YkiHoZyWQY8cHm9b3zxFrD0bwL_LhP1OGduBrJ6zWCfE3qLHJMD0ZsEf_WLUYzXjz7WuxrHjQMlbiR36BiVbBkvwRduxM4?purpose=fullsize)
+
+![Image](https://images.openai.com/static-rsc-4/9a-rdi-YEZgHq64Fc-BCz9GLNqdTqtIKqjiu2urqAfGuymiqckw4093VgUglyc-mSI0eS6XwMmjwvnPigZKYSaJQB-8PoWoGYl9Q5_xd-oGo0gn-kULK_yTDrIFpocEb3jiARGPi4IBgFJwXELdlgyyQhRx5UoLwJ4f0TC_kLzaaYwg1CGeVyeVg-uQBcU33?purpose=fullsize)
+
+![Image](https://images.openai.com/static-rsc-4/MIirhj0yy2sc9WQeTI-nNOvy35dVpjiWAQ1deNu2WD2XWp6CZJg3I66g-hLIrkyeF22VCmnDfjDoCJL1r7wf9Zqul-HmAdCkeSJ5vwabo7W2-0Rmrx2ztDBV_dP-gAqmQpUz3dAMVBFvJJEVTZQDNB-vvN9YxGKnKas7Bi5vkVN_oQ58HMzgBLuCYqWTklme?purpose=fullsize)
+
+![Image](https://images.openai.com/static-rsc-4/pYhnb7VmqNb7u_d6LNDT94ENyFwSxtiKvO8eOf743ew-DO_6l80_FLMMI6iu2VvFeRS4XFna0oAQhkgS7XDCW2FjTN-cyEZs4GKCnUq2sqgHRE8cDedeYUYNnOVKogyx15Hi-9mB_qZpoKTwHWosubq1-Z8I-2Z5ZNOpF5Qmv4IjXpAwI_byHIhZb3xzybt4?purpose=fullsize)
+
+![Image](https://images.openai.com/static-rsc-4/xx8-qYvvv6Ms-H9VHzGjpeU8W65eO--9PuZ9o2t10Ich__zSo5zBX9ReOCdKVb7us5qguUz8j-zG_r9AQF-GKJEEckxTbFyMXJYL7ayRvNIcS9P1wfhIhWSjUyJ_3zr7Fokw6IkLlfPK5TFepHS48dgP6wINEkCiOTN4ERXkrWGlY86Mht8i_t65b5Rs_x3U?purpose=fullsize)
+
+## Layout
+
+### Top
+
+* Game logo
+* Room code
+* Copy invite button
+
+### Center
+
+Player cards:
+
+* avatar
+* username
+* ready status
+* animated glow when ready
+
+### Bottom
+
+* Start Game
+* Game settings
+* Voice chat toggle (future feature)
+
+### Background
+
+Animated floating particles or blurry gradients.
+
+---
+
+# 🧠 WAVELENGTH UI INSPO
+
+This game should feel analytical and mysterious.
+
+![Image](https://images.openai.com/static-rsc-4/XhuUK9wc37aGYYlB7f-ZDVo7XyPcP7vvAfC_Cc40QVUwpak29YIik7R59RBBiDvjuFALIv-ZTVnO_dpyCqejec3wondN-UiCKS8PBvBzJWYsxEjqVqnKPIr2sAp5gGwdZ-MjfQ-quS-IcuvcHdulaN-UFvSI_vPRYkGTqEpdVYxKw8Lu6ykgePpAt1qC1Jhb?purpose=fullsize)
+
+![Image](https://images.openai.com/static-rsc-4/Vi8QCHakHTEqV3CLCeSSWvhfgNxVAqVGyU69Uei056SoMCAseQ3d0-jIOhZw3LIKKoZrsP0E3LGl5dC4sQjdYPbhCgeKmv0LGGr8mQc5rJNgCAT_xGNRFVLC36Y_iaX9xPAnGZ9FB3BhKuyRSXDnefVnEN_eXe3IfzXgIExTynEF8LmQDmjqcAi73MzAwV1M?purpose=fullsize)
+
+![Image](https://images.openai.com/static-rsc-4/o_6hiAQHaQlUikdwBAhAXtlZ-t4UOI6Bqt8oR4Fxq2_AnTZabdtzdoB3M6N1A-zbjnmamSI_maHRotywP-SkFUUwRYMso8OIIcuSge7L3dv7V8Iv8q091cRrhPnbqqR3EguruDVM-YnoeZAiIRSUg6F5aDsNwhuoTypYgjNIx1C7ztqgx-SXbPR5sOp0pfjn?purpose=fullsize)
+
+![Image](https://images.openai.com/static-rsc-4/JycsZDgnHFJl4mA2aeeGxejK71UczreD7X_8GhlxASQuyT8h0sgsmKKllWE-MjhW0yhwlLAlPTRpVflJ9EIHWT9dRDydboLGEdUrbGkXzWDFs0_DEqMFtyPPL-7eA7SZgb0NafwpqmddwuGu4oJTg4ZBb-nEhrhweAWZJlsbX1syWVrrTMzR3I-0NFv99hBg?purpose=fullsize)
+
+![Image](https://images.openai.com/static-rsc-4/Z8yaNtJ35bXUUhzgD7WsMB3397Ztl-k8rsisqsEnXvGCKN8aUGsl9H8zadtucj18ChOyvDmr3-buniELUYAzJuwiHkriIpUEgjG_4wQaE8jli3wsqEURfW-GVuahLTkhEiEMGU6W7djffaJw6mK4l_n2xxXHhYd-RuhPNfIGglaYfmJyeE5QRAkfxRyAvL3T?purpose=fullsize)
+
+![Image](https://images.openai.com/static-rsc-4/L5K7gYTOX1UwnalPgCHRWNrO4kXd2d508OzJ1Kdn2cvsjmnY6jtmqsXI0R-dtgFqcE0Pa44GtI5-jDXqbsXlc4U0d9eYa9L0bVhmYCtTlYEq3ikDbicsaRnHdT26cT3hHiUcSw2g3rr4YcLws5kK7DSgCkN1an4swibjNoixB14XWWWaPTAXpjQueDb2Gl_y?purpose=fullsize)
+
+![Image](https://images.openai.com/static-rsc-4/Ap4R79z_RcKyCiSFFfA-kpmhXfzn6pKYAZr-rQ4EeGUMStQx5WahzGe2Cu8RUtcRKsFqEzckZ2mS-ffOy2wvhipjKmJTaBwgpa9y0NK9avmLbsMaIJIR-Umq1G8OdPTIbgG61EKPd4ymp1ecckbW7k4arT3kHVUB2reR9GQd08TSbebLGfBAU0RIdeSjnRbP?purpose=fullsize)
+
+## Important UI Elements
+
+### Hidden Number Wheel
+
+DO NOT show actual number.
+Show:
+
+* blurry radial meter
+* glowing scale
+* pulse animation
+
+### Question Area
+
+Large centered text:
+
+> “Name a cricket player”
+
+### Answer Cards
+
+Animated reveal one-by-one.
+
+Example:
+
+* Kohli
+* Bumrah
+* Dhoni
+
+### Guess UI
+
+Slider from 1–10.
+
+When guess locks:
+
+* dramatic animation
+* reveal meter filling up
+
+This is where the game gets satisfying.
+
+---
+
+# 🕵️ IMPOSTER WORD UI INSPO
+
+This should feel tense and suspicious.
+
+![Image](https://images.openai.com/static-rsc-4/sTMlPonVfHA5aFFXraxtOSSqH2RSSSVK_PWWhkFdx4-_RfH5qtjlvJzpSPs2J2oNCBO8qCvbjw4JEmoPTm2zs59pqcf-CvdmXVi3bc7abeNC_rg4ampnP1NCWboY73Ow8Yq1nFcBJjrK2tCe_UX3zm7GuRzZ2JEC_99FYTbShJXnmobVD86JIKki_64H8IVH?purpose=fullsize)
+
+![Image](https://images.openai.com/static-rsc-4/Mu4ZSivkLZ9zDI3vYHv8mXcmxS3ejYiFOb7Tfsic8A6DJrjwso_GQ2AvGPwXCqWEEi5JUvSA5TWb4nn0i2pA-sPwAX2pWotIFZHJuA0Y7Sky1b21ADSE0lVnXiYvOv_a-xQkhl_ffHh-NllxIUcEnUI5gKfVRb59ex7blgkkdFPJEqlPJoQTiO3YksSzHSkY?purpose=fullsize)
+
+![Image](https://images.openai.com/static-rsc-4/mxbo7ZOpnSIBTyOV871qI36hNHDVhx2AGGf1V-SwC7tYXZgi6vNmcY2I3mJDdSnpk-B-PgGJJHGp8wOkeNLujoPNwhvzkzq7WUnhB1V_ediwrGsspSKI6q1ZPJ8Om-t1efPSqAsF1VdTQ5Dn1CKnxBOcIn03rNBhchj5renqR7X4CG_7cUbb3q87FErZSLtV?purpose=fullsize)
+
+![Image](https://images.openai.com/static-rsc-4/lz5880MIGTqw6nOKb6zoYkVws26V7wP-3XoqHVIEh-98meCXD3X6Hluqsq9AEtW5PNhPwSrj8N6A-U6OEpr81rtqtnsxwLOnJ01L_LuyRCMVDsWvTLTaHhTedFhK8FVX8Rk3yARiZvIp0GTeAKuKF7Z0uok_jlJNAQmXn1gZCPpkIWkKSeUHMOzhd9gZ77UP?purpose=fullsize)
+
+![Image](https://images.openai.com/static-rsc-4/J3O4rsbVO3rxB2uHDg3trneVXcUfvY0FAN-SVi1_RwNGeDNrn6o650xc9WFoZDhOAsx1XLsXjMlF2FQMBoGxydLzuDoVnvVqYJXLwio-XdMiWiJmjf6PZ0-mzHY_HIC3cZx-V8O-SuBv4TQcQnRJCZ4kzUUAVFc1mCIPGtpL2Zg1RHS670DgCSpayMAES8pT?purpose=fullsize)
+
+![Image](https://images.openai.com/static-rsc-4/0P3xmX9Khal4RTpxuBC5FOHd9Sll8s2SELlQNXBgM1-tZ2rCkAaakdKO2bmPZsGhsT-Bq9PgPv7TVtHMdSrEsDtveFoYlal_Ligs2zif2aply50C7lpbLkcMVgn-223Xov0klYO95Zu8nDeghG-KPrcG2-DGPFartGld_qsAk-9nJNae_jsdmDTXiVDZ8dNo?purpose=fullsize)
+
+## Important Feel
+
+### Word Reveal
+
+For normal players:
+
+> WORD: CRICKET
+
+For imposter:
+
+> YOU ARE THE IMPOSTER
+
+Big psychological difference.
+
+### Clue Entry
+
+Minimal:
+
+* one text field
+* huge typography
+* timer ring shrinking
+
+### Voting Screen
+
+THIS is important.
+
+Players should appear as:
+
+* large circular cards
+* hover glow
+* red outline when selected
+
+When votes reveal:
+
+* animated lines connecting voters
+* suspense pause
+* dramatic reveal
+
+---
+
+# 🎭 IMPOSTER QUESTION UI INSPO
+
+This one should feel socially awkward and funny.
+
+![Image](https://images.openai.com/static-rsc-4/OWn1MOlzFDatL2EbJBP0k6v6Eh4hpckb9crizHSnXwzQ0BRZ45ep1kM5RK4v5ZShr0GkC4m21SZgOTwIHWTct8vAdAxlR7xoetMgw8MI2TeZPELuloT2LSiNIkMFWV6Sx1p2JIOyDuK1JRpB9cjt1H7NGXnOHyNHC1EAmCkP-Fv32t9a0oIO3jPBLa0G8xFZ?purpose=fullsize)
+
+![Image](https://images.openai.com/static-rsc-4/9t6jH3mMTfW-1-a3QqB4sr52J6AIo-0NunIF6ywcFdpkJOtn2dyXjX3ruWlaYirVLdN4WUE5S0Ap9eK8rMEtXtkBlHPIgQQvDd8ve7mBcyQCZnbABVDycXdoEsLvqJQz4X0Qdb2LUyn_UEU6n-v6DvJrinvjB66phJ8qVRSp94GcAulDOdut2s5fqXUCWDVm?purpose=fullsize)
+
+![Image](https://images.openai.com/static-rsc-4/mYns-3iw3ElmARhhP10zZgW30yAfrNZTnUPulFGD4D9XOHR9nsvlxDbajXmpnn4UsL_JZYNK8JswtVuqwi1NU3OS2Askhpj1xFo-dPd3jsfqgYVxFuZrZgZx8m2lc83se4yu781rOjVzG0LmJxpv-Zo6mOBtnhiBPWnoVIsLZZK37CH7VwFDiPyHY-NVusuK?purpose=fullsize)
+
+![Image](https://images.openai.com/static-rsc-4/cSe1_P0VasNj9UueqD8sYyHD66D067Uus0H1RN_r7-F9QZ82sJKpa2KFESw1zPS1pA9b38ymAddcheUmC0r6vlnMsv6b7U5-GVF8f7Okm02U1cdl_I9_iSDvBZH0A9XhDxRNf0VGPRVOqFPOWvUaDluRLSqlisajQjl7JU_-9QIRfNSTBaUS8nwC6qWsq7Iv?purpose=fullsize)
+
+![Image](https://images.openai.com/static-rsc-4/-9jCKk4O7Y_zn-VaLttHy-P6fzoOflMWEXr8gzNza_cQqMyRi5_eHJCtUjSqHnUUobepcLCUb6fxWaYLAOXVr0zEhyLlALOhmlu6MWYnUY8VZhf4o68LEonhjwzw2SDWji13seFpKhfPeEmsdGU18nYMLPE7KbXJbAPEyyCjhNXI5ANDebolqJPaomZGCR3O?purpose=fullsize)
+
+![Image](https://images.openai.com/static-rsc-4/38hyaBN3sUavEaZZZUHwwr5cRlrPavrfwYCvt5Tz9fMXiNIY9Ig-lT4FIj3E4gx2pXGl1cFr8VZliBELnlXVyhegnj-XG98MvHKDRBu8SsBTMBXKxbeCpLMHudEIf8cmLx7GDrIsedS35SY0gDBnkHq7cVznFViovL6YaZfyY04di6kAXHJcgeZI_BIa35T0?purpose=fullsize)
+
+## Best UI Feature
+
+### Number Reveal Animation
+
+All answers appear simultaneously:
+
+> 3
+> 2
+> 8
+> 1
+
+Then:
+QUESTIONS reveal underneath.
+
+That moment becomes:
+
+> “OOOOHHHHH”
+
+This is the core emotional payoff.
+
+---
+
+# 🏁 FINAL LEADERBOARD UI
+
+This screen matters more than most people think.
+
+![Image](https://images.openai.com/static-rsc-4/oGMZEeyGRaEGQIoAVAnmu_0KHTchZwou8sUPM0rkRyZTkkqS2lMgR4kYaIqt7cJjqnmIsIJ87ChX8yCqMYFk9oBlJAzAjI_7y7JZflOyKnJ4Kd_LL-KVUfXGO6SOI3Y_jwQFq-qxySzE2mTi0xqGdgpr2Ec4BX7aQFTJlgTAXzhTiSbEkbUiGRtjLKa-_2tL?purpose=fullsize)
+
+![Image](https://images.openai.com/static-rsc-4/GB7p9roB4wxWG_1v7p3fXvQI_6moyKvtaH6-9iTvtABal-AMUbwCIVucGj6_mMsKeX4uogAI6CvmknTokDi3RO1CV15oOvU4Myjr9FwTKvGCunbi7eYRdpXmJFT6f4SoGl3QmIzeY-08ekC3g6wlUkhyIN9OCvUFNu4A9nLU1pY0GUxBWhhLhoJ-ocMG87ns?purpose=fullsize)
+
+![Image](https://images.openai.com/static-rsc-4/ki2KCUy45AjRTodr5oH7f-OVRu9HBzQW2XNmGYPGBmJ7i6Sllvp9oVb6JbsyTxl4lwSBgA_fGNbbhPAf4478SgV-mxfB7r48QeyDOSLFZklO9HWUZYVJ8VZPdODF0SutBNNxies7fTZ5fn8HnNGBNy3yodGjCS1PWJ7G2SJH64vaZLBlw6PAnCF6vnGayao5?purpose=fullsize)
+
+![Image](https://images.openai.com/static-rsc-4/LIf4UKchvggFBAPdyihYfLj3sbzraJTjQ-8nBVTL8t_oH7Kvy_Iq736MMu7upTvuXYBn8t83XVrluB7eyawQ8R-8bx_eENSVvukQ-WjmEWW2QMrB6FP3kEb6EGQRA9Pa9cyd7HFbv_9hlKA-XO1DHgq1s5rjqL9vMYw4HuVaPQAmLLzC7UTNJ3SfUcyN2xr5?purpose=fullsize)
+
+![Image](https://images.openai.com/static-rsc-4/9i7jD7r0CCAA3iO4Og0ZyEiV7PeksOiCx8HbCEwDQGRTPU7fIxvgedT1sa46ZMVrRl7CIdVnfEC7UW8U4k9cx9r8en2O3XqjFCTjw585yTAW0kZLH8JhH7dL27rSf2RDy12AoxnyXq7FWweoT_AAU53eS6q_iWEmoqjLyf-20PuLc-Dxr_DPKoSB9wmwK42z?purpose=fullsize)
+
+![Image](https://images.openai.com/static-rsc-4/iv3FqK2Wm3Xk6CFlHy0NzcY-cREHLVbXsUMnwgsKXU1LtVPwWODc0hICdJqIVPwBgpbrLIszvf0qc8HRs-bX8k3ycHAO7w57HNGNliir71RMgFM-oIniuF6_QMLs3cDcVb_S3-mTEFrpQ2xknqSlxrCb8HvEG7Wq_cfBsXjjALC89yFANQJWeyw2rrnnmm_M?purpose=fullsize)
+
+![Image](https://images.openai.com/static-rsc-4/Ku0qVV1EXbD_rEAXGzBWPhsYjfmWkHBzg_3b_G50xr3UgnnK0v--tBEZ8cwRKhkZO5bKBDEYo4VFpUib30gbdcIfaClUHH-fWyL-blkQPviPR0zLPRm0pMyaPE2ucA_VxIvSPNRPonqSq1srb7lvJSQ8MZ2D1vE3VS7Ks-59xdUbr1eaieu32N5yNHuZVNGn?purpose=fullsize)
+
+![Image](https://images.openai.com/static-rsc-4/id81h_AOsFK_S-fXNEYJv0aHcT1W_dIIjj5YBpMK6Dvd-ZNtUUPlAcGQo8_tz8teO37lhYQ2OUJmSalloo6-2I74JygW_ZaCpQAKTI2ogS1HmMRirGPfHo_AaY2z3lHNnO34VFcDqvE9zXHL0pXOZrMZO5l1fWZi-m9SNj2ACJMONUKJrMAF9NFoSTAVrtnB?purpose=fullsize)
+
+![Image](https://images.openai.com/static-rsc-4/D2zbGjiXjxKZIMHByl3o2ZikmjVWC4t8xhPGrLCBHpV2s--OeHh_pqJPrymkFfaMvMZQydmxHMYnsw2GqSg22bIp-qLgmwD2mci6TLR4W4pbn_-lSZK1xoo4ZoXDXYzTk-hDhJvIpYUTKOZf2xWryzjRtuU_9TKP5M0tSovgvpPmZTSww-LWbRXA0TUw0vbP?purpose=fullsize)
+
+## Layout
+
+### Center Podium
+
+Top 3 players:
+
+* animated
+* glowing
+* crown for winner
+
+### Stats Underneath
+
+Per game:
+
+* intuition score
+* deception score
+* detection accuracy
+
+### Winner Title
+
+Instead of:
+
+> “Winner”
+
+Use:
+
+> 🏆 PRO PLAYER
+
+or
+
+> MASTER OF DECEPTION
+
+---
+
+# 📱 MOBILE UI STRUCTURE
+
+Your game should honestly be:
+
+## Mobile-first
+
+Because:
+
+* easier social sharing
+* easier room joining
+* better for friend groups
+* faster interactions
+
+## Best Structure
+
+### One-screen focus
+
+Never overload UI.
+
+Each phase should only have:
+
+* ONE main action
+* ONE focal card
+* ONE emotional moment
+
+---
+
+# ✨ ANIMATION STYLE
+
+This game NEEDS animation.
+
+Without animation:
+
+* feels like forms
+* loses social energy
+
+With animation:
+
+* feels premium
+
+## Important Animations
+
+* answer reveal
+* vote lock
+* countdown pulse
+* score popups
+* role reveal
+* leaderboard entrance
+
+Use:
+
+* blur transitions
+* scale pops
+* soft easing
+* glow pulses
+
+Avoid:
+
+* overly bouncy mobile animations
+* meme effects
+* chaotic movement
+
+---
+
+# 🔥 BEST TECH STACK FOR THIS
+
+Since you already use vibe coding tools and hosted sites before:
+
+## Frontend
+
+* React + Tailwind
+* Framer Motion
+
+## Backend
+
+* Firebase Realtime Database
+  OR
+* Supabase realtime
+
+## Auth
+
+* Anonymous guest login
+
+## Realtime Logic
+
+Everything should sync through:
+
+* room state
+* phase state
+* timer state
+* votes
+* answers
+
+Exactly like a state machine.
+
+---
+
+# 🎯 BEST OVERALL INSPO REFERENCES
+
+Your closest inspirations visually should be:
+
+* Among Us
+* Jackbox Party Pack
+* Valorant UI polish
+* Discord dark aesthetic
+* Keep Talking and Nobody Explodes tension pacing
+* Wavelength social deduction psychology
+
+Your unique advantage:
+
+> Most party games are either TOO casual or TOO complicated.
+
+This concept sits in the middle:
+
+* fast
+* funny
+* psychological
+* competitive
+* streamable
+* replayable
+
+That’s a very strong niche.

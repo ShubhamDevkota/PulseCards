@@ -1,0 +1,204 @@
+🎮 FULL PARTY GAME SYSTEM (3 GAMES)
+
+A multiplayer party game for 4 players where each match consists of 3 different mini-games played once each in a random order. All players accumulate points across all games, and the highest total becomes the winner (“Pro Player”).
+
+Each game tests a different skill:
+
+intuition (Wavelength)
+deception (Imposter Word)
+deduction under hidden context (Imposter Question)
+🧠 GAME 1 — WAVELENGTH
+Core Idea
+
+Wavelength is a perception-based guessing game. One hidden number (1–10) defines how “strong” or “extreme” answers should feel. One player at a time becomes the guesser, while the others know the number and respond to prompts in a way that reflects that value.
+
+The guesser must interpret patterns in answers to determine the hidden number.
+
+How it works
+4 players (A, B, C, D)
+A hidden number is assigned (e.g. 7)
+One player becomes guesser per turn
+Others answer questions based on the number
+Guesser asks multiple questions
+Guesser predicts the number
+Next round rotates guesser role
+Everyone gets equal turns
+Example
+
+Hidden number: 7
+
+Turn 1 — A is guesser
+
+A asks:
+
+“Name a cricket player”
+
+Answers:
+
+B: Kohli
+C: Bumrah
+D: Dhoni
+
+A asks:
+
+“Name a PUBG item”
+
+Answers:
+
+B: M416
+C: Level 3 Helmet
+D: Frag Grenade
+
+A observes strong/high-tier pattern and guesses:
+
+👉 A says: “It is 7”
+
+✔ Correct
+
+Scoring
+Correct guess → +2 points to guesser
+Others → 0
+🕵️ GAME 2 — IMPOSTER WORD GAME
+Core Idea
+
+One player is secretly an imposter and does not know the word. The other three know the word and must give subtle, related clue words across two rounds. The imposter tries to blend in by guessing and faking relevance.
+
+The challenge is to identify the imposter through inconsistency in clues.
+
+How it works
+4 players
+3 know secret word (e.g. “Cricket”)
+1 is imposter
+2 rounds of 1-word clues
+Each player speaks once per round
+Then voting phase
+Example
+
+Secret word: Cricket
+Players: A, B, C know it
+D is imposter
+
+Round 1
+A: Bat
+B: Pitch
+C: Grass
+D: Ball
+Round 2
+A: Stadium
+B: Wicket
+C: Boundary
+D: Six
+Voting
+A votes D ✔
+B votes D ✔
+C votes B ✖
+D votes A ✖
+Scoring Rules (NEW DYNAMIC VOTING SYSTEM)
+1. Unanimous Catch: If the imposter gets voted by ALL normal players, the imposter gets 0 points and each person who voted for imposter gets 2 points.
+2. Majority Catch: If the MAJORITY (>50%) of normal players vote imposter (but not all), the imposter gets 0 points and each person who voted for imposter gets 1 point each.
+3. Minority Catch / Imposter Escape: If the imposter doesn't get a majority of votes (<=50%), the imposter gets 3 points and the minority who voted for him get 1 point each.
+Imposter's own vote does NOT count towards the imposter vote tally.
+
+Scoring in this example (2 out of 3 normal players voted D, which is Majority Catch):
+
+Correct votes (Majority):
+A: +1
+B: +1
+
+Imposter (D):
+Caught by majority (2/3) → D gets 0 points.
+D's own vote does not count.
+
+Final:
+A: 1
+B: 1
+C: 0
+D: 0
+🎭 GAME 3 — IMPOSTER QUESTION CHALLENGE
+Core Idea
+
+Players answer only with numbers, but one player receives a completely different question. Nobody knows who is mismatched until after answers are revealed.
+
+The deception is in context mismatch, not wording.
+
+How it works
+4 players
+3 get same question
+1 gets different question (imposter)
+All answer ONLY with numbers
+Answers revealed first
+Then questions revealed
+Voting happens
+Example
+
+A, B, D:
+👉 “How many glasses of beer can you drink?”
+
+C (imposter):
+👉 “What is your body count?”
+
+Answers
+A: 3
+B: 2
+C: 8
+D: 1
+Reveal shows C is imposter
+Voting System (SAME DYNAMIC RULE AS GAME 2)
+1. Unanimous Catch: All normal players vote imposter → Imposter 0 pts, Voters +2 pts each.
+2. Majority Catch: Majority (>50%) vote imposter → Imposter 0 pts, Voters +1 pt each.
+3. Minority Catch / Escape: <=50% vote imposter → Imposter 3 pts, Voters +1 pt each.
+Imposter's own vote does NOT count.
+
+Voting Example
+A votes C ✔
+B votes C ✔
+D votes B ✖
+C votes B ✖
+
+Scoring (2 out of 3 normal players voted C, which is Majority Catch):
+
+Correct votes (Majority):
+A: +1
+B: +1
+
+Imposter (C):
+Caught by majority (2/3) → C gets 0 points.
+C's vote ignored.
+
+Final:
+A: 1
+B: 1
+D: 0
+C: 0
+🏁 FINAL SYSTEM (ALL GAMES TOGETHER)
+
+A full match consists of:
+
+3 games total
+Random order each match
+No repetition
+All players play all games
+Final scoring across system
+
+Players accumulate points from:
+
+Wavelength (intuition)
+Imposter Word (bluff detection)
+Imposter Question (context detection)
+
+At the end:
+
+Total score is calculated
+Leaderboard is shown
+Highest score = Pro Player
+🔥 CORE DESIGN SUMMARY
+
+Your system is now:
+
+🎯 Skill-based (Wavelength)
+🧠 Deception-based (Word Imposter)
+🎭 Logic + confusion-based (Question Imposter)
+🔁 Fully replayable (random order each match)
+⚖️ Balanced scoring (risk-reward voting system)
+
+
