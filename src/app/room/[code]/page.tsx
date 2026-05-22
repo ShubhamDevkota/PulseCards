@@ -11,7 +11,7 @@ export default function RoomLobby(props: { params: Promise<{ code: string }> }) 
   const params = use(props.params);
   const router = useRouter();
   const [players, setPlayers] = useState<{ id: string; name: string; is_host: boolean }[]>([]);
-  const [room, setRoom] = useState<{ id: string; code: string; status: string } | null>(null);
+  const [room, setRoom] = useState<{ id: string; code: string; status: string; game_order?: string } | null>(null);
   const [isHost, setIsHost] = useState(false);
   const [copied, setCopied] = useState(false);
 
@@ -69,6 +69,8 @@ export default function RoomLobby(props: { params: Promise<{ code: string }> }) 
         .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'rooms', filter: `id=eq.${roomId}` }, (payload: { new: Record<string, unknown> }) => {
            if (payload.new.status === 'PLAYING') {
               router.push(`/room/${code}/play`);
+           } else {
+              setRoom(payload.new as unknown as { id: string; code: string; status: string; game_order?: string });
            }
         })
         .subscribe();
@@ -91,17 +93,49 @@ export default function RoomLobby(props: { params: Promise<{ code: string }> }) 
     await supabase.from('rooms').delete().eq('id', room.id);
   };
 
+  let currentOrder: string[] = ["WAVELENGTH", "IMPOSTER_WORD", "IMPOSTER_QUESTION"];
+  if (room?.game_order) {
+    try {
+      currentOrder = JSON.parse(room.game_order);
+    } catch(e){}
+  }
+
+  const toggleGameInLobby = async (gameId: string) => {
+    if (!room || !isHost) return;
+    let newOrder = [...currentOrder];
+    if (newOrder.includes(gameId)) {
+      if (newOrder.length === 1) return; // Prevent removing the last game
+      newOrder = newOrder.filter(id => id !== gameId);
+    } else {
+      newOrder.push(gameId);
+    }
+    // Optimistic update
+    setRoom({ ...room, game_order: JSON.stringify(newOrder) });
+    await supabase.from('rooms').update({ game_order: JSON.stringify(newOrder) }).eq('id', room.id);
+  };
+
   const startGame = async () => {
     if (!room) return;
+    
+    let order: string[] = [];
+    try {
+      order = JSON.parse(room.game_order || '["WAVELENGTH", "IMPOSTER_WORD", "IMPOSTER_QUESTION"]');
+    } catch (e) {
+      order = ["WAVELENGTH", "IMPOSTER_WORD", "IMPOSTER_QUESTION"];
+    }
+
+    if (order.length === 0) {
+      order = ["WAVELENGTH", "IMPOSTER_WORD", "IMPOSTER_QUESTION"];
+    }
     
     // Create initial game state
     await supabase.from('game_states').insert([{
         room_id: room.id,
-        current_game: 'WAVELENGTH',
+        current_game: order[0],
         phase: 'STARTING'
     }]);
 
-    await supabase.from('rooms').update({ status: 'PLAYING' }).eq('id', room.id);
+    await supabase.from('rooms').update({ status: 'PLAYING', game_order: JSON.stringify(order) }).eq('id', room.id);
   };
 
   if (!room) return <div className="min-h-screen bg-[#09090b] flex items-center justify-center text-white font-mono text-sm uppercase tracking-widest">CONNECTING...</div>;
@@ -155,6 +189,58 @@ export default function RoomLobby(props: { params: Promise<{ code: string }> }) 
                   <div className="text-[10px] font-mono tracking-widest uppercase">Waiting...</div>
                </div>
             ))}
+         </div>
+
+         {/* MATCH PLAYLIST */}
+         <div className="mt-8 bg-white/2 border border-white/5 rounded-[24px] p-6 space-y-4">
+            <div className="flex items-center justify-between">
+               <div className="text-[10px] font-mono uppercase tracking-widest text-neutral-400">
+                  Match Playlist {isHost ? "(Host can toggle)" : "(Set by host)"}
+               </div>
+               <div className="text-[10px] font-mono text-cyan-400 bg-cyan-500/10 border border-cyan-500/20 px-2.5 py-1 rounded-full font-bold">
+                  {currentOrder.length} {currentOrder.length === 1 ? "Game" : "Games"} Selected
+               </div>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+               {[
+                  { id: "WAVELENGTH", name: "Wavelength", icon: "🌊", desc: "Psychic frequency" },
+                  { id: "IMPOSTER_WORD", name: "Imposter Word", icon: "🕵️", desc: "Secret word deduction" },
+                  { id: "IMPOSTER_QUESTION", name: "Imposter Q's", icon: "❓", desc: "Subtle Q&A bluffing" },
+               ].map((g) => {
+                  const isSelected = currentOrder.includes(g.id);
+                  return (
+                     <button
+                        key={g.id}
+                        type="button"
+                        disabled={!isHost || (isSelected && currentOrder.length === 1)}
+                        onClick={() => toggleGameInLobby(g.id)}
+                        className={`p-4 rounded-2xl border flex flex-col gap-2 transition-all text-left relative overflow-hidden ${
+                           isSelected 
+                              ? "bg-white/10 border-white/20 text-white shadow-[0_0_20px_rgba(255,255,255,0.05)]" 
+                              : "bg-white/2 border-white/5 text-neutral-600 grayscale hover:bg-white/5"
+                        } ${isHost && !(isSelected && currentOrder.length === 1) ? "cursor-pointer hover:border-white/30" : "cursor-default"}`}
+                     >
+                        <div className="flex items-center justify-between w-full">
+                           <span className="text-2xl">{g.icon}</span>
+                           <div className={`w-4 h-4 rounded-full border flex items-center justify-center text-[10px] transition-colors ${
+                              isSelected ? "bg-cyan-500 border-cyan-400 text-black font-bold" : "border-neutral-800 bg-transparent"
+                           }`}>
+                              {isSelected ? "✓" : ""}
+                           </div>
+                        </div>
+                        <div>
+                           <div className={`font-bold text-sm tracking-wide uppercase ${isSelected ? "text-white" : "text-neutral-500"}`}>
+                              {g.name}
+                           </div>
+                           <div className="text-[10px] font-mono text-neutral-500 mt-0.5 line-clamp-1">
+                              {g.desc}
+                           </div>
+                        </div>
+                     </button>
+                  );
+               })}
+            </div>
          </div>
 
          {/* START BUTTON */}
